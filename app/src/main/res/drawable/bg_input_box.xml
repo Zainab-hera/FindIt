@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Projet : FindIt
+Fichier: bg_input_box.xml
+Description: Bordure arrondie sobre pour les champs de saisie
+Responsable : Zainab El Houbaibi
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#FFFFFF" />
+    <stroke
+        android:width="1dp"
+        android:color="#4A4A4A" />
+    <corners android:radius="8dp" />
+    <padding
+        android:left="12dp"
+        android:top="10dp"
+        android:right="12dp"
+        android:bottom="10dp" />
+</shape>

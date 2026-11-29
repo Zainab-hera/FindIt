@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FindIt</string>
+    <string name="login_title">Connexion</string>
+    <string name="register_title">Créer un compte</string>
+    <string name="hint_fullname">Nom complet</string>
+    <string name="hint_email">Adresse email</string>
+    <string name="hint_phone">Numéro de téléphone</string>
+    <string name="hint_password">Mot de passe</string>
+    <string name="btn_login">Se connecter</string>
+    <string name="link_go_register">Créer un compte</string>
+    <string name="btn_register">S\'inscrire</string>
+    <string name="link_go_login">Déjà un compte ? Se connecter</string>
+    <string name="err_empty_fields">Veuillez remplir tous les champs obligatoires</string>
+    <string name="err_invalid_email">Veuillez saisir une adresse email valide</string>
+    <string name="err_short_password">Le mot de passe doit contenir au moins 6 caractères</string>
+    <string name="msg_register_success">Compte créé avec succès</string>
+</resources>
