@@ -41,10 +41,9 @@ public class ProfileActivity extends AppCompatActivity
         int userId = getIntent().getIntExtra("user_id", -1);
 
         // TODO: remplacer par les vraies donnees (base de donnees) du groupe
-        tvUserName.setText("Salma Belgadi");
-        tvUserEmail.setText("salma@example.com");
-        tvUserPhone.setText("06 12 34 56 78");
-
+        tvUserName.setText("Wissal Ennassiri");
+        tvUserEmail.setText("wissal@example.com");
+        tvUserPhone.setText("06 00 00 00 00");
         // Donnees de test
         myItems.add(new Item(1, "Clés de voiture", "Perdu", "28/11/2026", false));
         myItems.add(new Item(2, "Téléphone Samsung", "Trouvé", "30/11/2026", false));
