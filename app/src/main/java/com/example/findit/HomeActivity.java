@@ -1,4 +1,9 @@
-// Réalisé par : Houda Labladi
+/*
+ * Projet : FindIt
+ * Fichier : HomeActivity.java
+ * Description:Gère l’affichage,la recherche et le filtrage des objets perdus et trouvés.
+ * Responsable(s): Houda labladi
+ */
 package com.example.findit;
 
 import android.os.Bundle;

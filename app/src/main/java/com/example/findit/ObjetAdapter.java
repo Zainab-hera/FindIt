@@ -1,4 +1,9 @@
-// Réalisé par : Houda Labladi
+/*
+ * Projet : FindIt
+ * Fichier : ObjetAdapter.java
+ * Description:Affiche les objets perdus et trouvés et gère les clics.
+ * Responsable(s): Houda labladi
+ */
 package com.example.findit;
 
 import android.content.Context;
