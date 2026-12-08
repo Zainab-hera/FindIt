@@ -1,4 +1,9 @@
-// Réalisé par : Houda Labladi
+/*
+ * Projet : FindIt
+ * Fichier : ObjetModel.java
+ * Description:Représente un objet avec ses différentes informations : titre, description, catégorie, statut, lieu et date.
+ * Responsable(s): Houda labladi
+ */
 package com.example.findit;
 
 public class ObjetModel {
