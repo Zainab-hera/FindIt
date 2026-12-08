@@ -1,3 +1,9 @@
+/*
+ * Projet : FindIt
+ * Fichier : ProfileActivity.java
+ * Description: Affichage du profil utilisateur, gestion de ses annonces (restitution, suppression) et déconnexion
+ * Responsable: Wissal Ennassiri
+ */
 package com.example.findit;
 
 import android.content.Intent;

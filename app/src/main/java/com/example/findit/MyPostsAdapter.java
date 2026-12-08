@@ -1,3 +1,9 @@
+/*
+ * Projet : FindIt
+ * Fichier : MyPostsAdapter.java
+ * Description: Adaptateur RecyclerView affichant les annonces de l'utilisateur et gérant les actions de consultation, restitution et suppression.
+ * Responsable: Wissal Ennassiri
+ */
 package com.example.findit;
 
 import android.view.LayoutInflater;

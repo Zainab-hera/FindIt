@@ -1,3 +1,9 @@
+/*
+ * Projet : FindIt
+ * Fichier : ItemDetailActivity.java
+ * Description: Affichage des détails d'un objet (perdu/trouvé) et prise de contact avec le déclarant (appel, SMS, e-mail).
+ * Responsable: Salma Belgadi
+ */
 package com.example.findit;
 
 import android.content.ActivityNotFoundException;

@@ -2,7 +2,7 @@
  * Projet : FindIt
  * Fichier : LoginActivity.java
  * Description: Authentification de l'utilisateur et cycle de vie de l'activité
- * Responsable(s): Zainab El Houbaibi
+ * Responsable: Zainab El Houbaibi
  */
 package com.example.findit;
 

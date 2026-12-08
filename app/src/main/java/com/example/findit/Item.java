@@ -1,3 +1,9 @@
+/*
+ * Projet : FindIt
+ * Fichier : Item.java
+ * Description: Modèle de données représentant un objet perdu ou trouvé avec ses informations et son statut de restitution
+ * Responsable: Wissal Ennassiri
+ */
 package com.example.findit;
 
 public class Item {

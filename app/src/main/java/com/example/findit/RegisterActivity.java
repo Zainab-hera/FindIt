@@ -2,7 +2,7 @@
  * Projet : FindIt
  * Fichier : RegisterActivity.java
  * Description: Création de compte utilisateur et retour vers LoginActivity
- * Responsable(s): Zainab El Houbaibi
+ * Responsable: Zainab El Houbaibi
  */
 package com.example.findit;
 
