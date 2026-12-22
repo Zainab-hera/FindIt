@@ -7,6 +7,7 @@
 package com.example.findit;
 
 import android.content.Intent;
+import android.database.Cursor;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -28,6 +29,7 @@ public class ProfileActivity extends AppCompatActivity
     private RecyclerView rvMyPosts;
     private Button btnLogout;
 
+    private DatabaseHelper dbHelper;
     private final List<Item> myItems = new ArrayList<>();
     private MyPostsAdapter adapter;
 
@@ -36,6 +38,8 @@ public class ProfileActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
 
+        dbHelper = new DatabaseHelper(this);
+
         tvUserName = findViewById(R.id.tvUserName);
         tvUserEmail = findViewById(R.id.tvUserEmail);
         tvUserPhone = findViewById(R.id.tvUserPhone);
@@ -43,17 +47,10 @@ public class ProfileActivity extends AppCompatActivity
         rvMyPosts = findViewById(R.id.rvMyPosts);
         btnLogout = findViewById(R.id.btnLogout);
 
-        // Donnees recues de la navigation (user_id)
-        int userId = getIntent().getIntExtra("user_id", -1);
+        int userId = getIntent().getIntExtra("user_id", 1);
+        chargerInfosUtilisateur(userId);
 
-        // TODO: remplacer par les vraies donnees (base de donnees) du groupe
-        tvUserName.setText("Wissal Ennassiri");
-        tvUserEmail.setText("wissal@example.com");
-        tvUserPhone.setText("06 00 00 00 00");
-        // Donnees de test
-        myItems.add(new Item(1, "Clés de voiture", "Perdu", "28/11/2026", false));
-        myItems.add(new Item(2, "Téléphone Samsung", "Trouvé", "30/11/2026", false));
-        myItems.add(new Item(3, "Sac à dos noir", "Perdu", "25/11/2026", true));
+        myItems.addAll(dbHelper.getAnnoncesUtilisateur(userId));
 
         adapter = new MyPostsAdapter(myItems, this);
         rvMyPosts.setLayoutManager(new LinearLayoutManager(this));
@@ -68,6 +65,21 @@ public class ProfileActivity extends AppCompatActivity
         });
     }
 
+    private void chargerInfosUtilisateur(int userId) {
+        Cursor c = dbHelper.getUtilisateurParId(userId);
+        if (c != null && c.moveToFirst()) {
+            tvUserName.setText(c.getString(c.getColumnIndexOrThrow(DatabaseHelper.COL_USER_NAME)));
+            tvUserEmail.setText(c.getString(c.getColumnIndexOrThrow(DatabaseHelper.COL_USER_EMAIL)));
+            tvUserPhone.setText(c.getString(c.getColumnIndexOrThrow(DatabaseHelper.COL_USER_PHONE)));
+            c.close();
+        } else {
+            if (c != null) c.close();
+            tvUserName.setText("Utilisateur FindIt");
+            tvUserEmail.setText("contact@findit.ma");
+            tvUserPhone.setText("06 00 00 00 00");
+        }
+    }
+
     private void updateEmptyState() {
         if (myItems.isEmpty()) {
             tvEmpty.setVisibility(View.VISIBLE);
@@ -78,37 +90,46 @@ public class ProfileActivity extends AppCompatActivity
         }
     }
 
-    // Clic sur une annonce -> ItemDetailActivity (a creer par un autre membre)
     @Override
     public void onItemClick(Item item) {
-        Toast.makeText(this, "Detail : " + item.getTitle(), Toast.LENGTH_SHORT).show();
-        // Quand ItemDetailActivity existera :
-        // Intent intent = new Intent(this, ItemDetailActivity.class);
-        // intent.putExtra("item_id", item.getId());
-        // intent.putExtra("is_owner", true);
-        // startActivity(intent);
+        Intent intent = new Intent(this, ItemDetailActivity.class);
+        intent.putExtra(ItemDetailActivity.EXTRA_ITEM_ID, String.valueOf(item.getId()));
+        intent.putExtra(ItemDetailActivity.EXTRA_TITLE, item.getTitle());
+        intent.putExtra(ItemDetailActivity.EXTRA_STATUS, item.isReturned() ? "Trouvé" : item.getStatus());
+        intent.putExtra(ItemDetailActivity.EXTRA_DATE, item.getDate());
+        startActivity(intent);
     }
 
-    // Bouton "Retrouve"
     @Override
     public void onMarkFound(Item item, int position) {
-        item.setReturned(true);
-        adapter.notifyItemChanged(position);
-        Toast.makeText(this, "Marque comme retrouve / restitue", Toast.LENGTH_SHORT).show();
+        int rows = dbHelper.marquerRestitue(item.getId());
+        if (rows > 0) {
+            item.setReturned(true);
+            adapter.notifyItemChanged(position);
+            Toast.makeText(this, "Marqué comme retrouvé / restitué", Toast.LENGTH_SHORT).show();
+        }
     }
 
-    // Bouton "Supprimer" avec confirmation
     @Override
     public void onDelete(Item item, int position) {
         new AlertDialog.Builder(this)
                 .setTitle("Supprimer l'annonce")
                 .setMessage("Voulez-vous vraiment supprimer \"" + item.getTitle() + "\" ?")
                 .setPositiveButton("Supprimer", (dialog, which) -> {
-                    myItems.remove(position);
-                    adapter.notifyItemRemoved(position);
-                    updateEmptyState();
+                    int rows = dbHelper.supprimerObjet(item.getId());
+                    if (rows > 0) {
+                        myItems.remove(position);
+                        adapter.notifyItemRemoved(position);
+                        updateEmptyState();
+                    }
                 })
                 .setNegativeButton("Annuler", null)
                 .show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (dbHelper != null) dbHelper.close();
+        super.onDestroy();
     }
 }

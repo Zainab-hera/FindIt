@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Réalisé par : Houda Labladi -->
+<!-- Réalisé par : Houda Labladi  -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -35,6 +35,10 @@
         <activity
             android:name=".HomeActivity"
             android:exported="false" />
+        <activity
+            android:name=".AddItemActivity"
+            android:exported="false"
+            android:parentActivityName=".HomeActivity" />
     </application>
 
 </manifest>

@@ -24,11 +24,14 @@ public class RegisterActivity extends AppCompatActivity {
     private EditText etRegisterPassword;
     private Button btnRegister;
     private TextView tvBackToLogin;
+    private DatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
+
+        dbHelper = new DatabaseHelper(this);
 
         etFullName = findViewById(R.id.etFullName);
         etRegisterEmail = findViewById(R.id.etRegisterEmail);
@@ -58,6 +61,12 @@ public class RegisterActivity extends AppCompatActivity {
                 return;
             }
 
+            long insertedId = dbHelper.inscrireUtilisateur(fullName, email, phone, password);
+            if (insertedId == -1) {
+                Toast.makeText(this, "Cet email est déjà utilisé", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
             Toast.makeText(this, getString(R.string.msg_register_success), Toast.LENGTH_SHORT).show();
 
             Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
@@ -67,5 +76,11 @@ public class RegisterActivity extends AppCompatActivity {
         });
 
         tvBackToLogin.setOnClickListener(v -> finish());
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (dbHelper != null) dbHelper.close();
+        super.onDestroy();
     }
 }

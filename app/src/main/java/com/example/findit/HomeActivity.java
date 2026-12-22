@@ -6,10 +6,12 @@
  */
 package com.example.findit;
 
+import android.content.Intent;
+import android.database.Cursor;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
@@ -30,9 +32,13 @@ public class HomeActivity extends AppCompatActivity {
     private ChipGroup chipGroupStatut;
     private ChipGroup chipGroupCategorie;
     private TextView tvAucunResultat;
+    private Button btnAjouterObjet, btnProfil;
 
-    private List<ObjetModel> listeCompleteObjets;
-    private List<ObjetModel> listeFiltreeObjets;
+    private DatabaseHelper dbHelper;
+    private int currentUserId;
+
+    private List<ObjetModel> listeCompleteObjets = new ArrayList<>();
+    private List<ObjetModel> listeFiltreeObjets = new ArrayList<>();
 
     private String motCleActuel = "";
     private String statutActuel = "Tous";
@@ -43,33 +49,85 @@ public class HomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
 
+        dbHelper = new DatabaseHelper(this);
+        currentUserId = getIntent().getIntExtra("user_id", 1);
+
         recyclerViewObjets = findViewById(R.id.recyclerViewObjets);
         searchViewObjets = findViewById(R.id.searchViewObjets);
         chipGroupStatut = findViewById(R.id.chipGroupStatut);
         chipGroupCategorie = findViewById(R.id.chipGroupCategorie);
         tvAucunResultat = findViewById(R.id.tvAucunResultat);
+        btnAjouterObjet = findViewById(R.id.btnAjouterObjet);
+        btnProfil = findViewById(R.id.btnProfil);
 
-        chargerDonneesExemple();
-
+        listeCompleteObjets = dbHelper.getTousLesObjets();
         listeFiltreeObjets = new ArrayList<>(listeCompleteObjets);
-        adapter = new ObjetAdapter(this, listeFiltreeObjets, objet ->
-                Toast.makeText(HomeActivity.this, objet.getTitre() + " (" + objet.getStatut() + ")", Toast.LENGTH_SHORT).show()
-        );
 
+        adapter = new ObjetAdapter(this, listeFiltreeObjets, this::ouvrirDetailsObjet);
         recyclerViewObjets.setLayoutManager(new LinearLayoutManager(this));
         recyclerViewObjets.setAdapter(adapter);
+
+        btnAjouterObjet.setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, AddItemActivity.class);
+            intent.putExtra("user_id", currentUserId);
+            startActivity(intent);
+        });
+
+        btnProfil.setOnClickListener(v -> {
+            Intent intent = new Intent(HomeActivity.this, ProfileActivity.class);
+            intent.putExtra("user_id", currentUserId);
+            startActivity(intent);
+        });
 
         configurerRecherche();
         configurerFiltres();
     }
 
-    private void chargerDonneesExemple() {
-        listeCompleteObjets = new ArrayList<>();
-        listeCompleteObjets.add(new ObjetModel("1", "iPhone 14 Noir", "Trouvé près de la bibliothèque universitaire", "Téléphone", "Trouvé", "Bibliothèque", "01/12/2026"));
-        listeCompleteObjets.add(new ObjetModel("2", "Trousseau de clés maison", "Porte-clés bleu avec 3 clés", "Clés", "Perdu", "Cafétéria", "30/11/2026"));
-        listeCompleteObjets.add(new ObjetModel("3", "Sac à dos Eastpak gris", "Contient des cahiers de cours", "Sac", "Perdu", "Amphi B", "29/11/2026"));
-        listeCompleteObjets.add(new ObjetModel("4", "Carte d'identité nationale", "Au nom de Youssef Alami", "Documents", "Trouvé", "Accueil", "01/12/2026"));
-        listeCompleteObjets.add(new ObjetModel("5", "Samsung Galaxy S23", "Coque transparente", "Téléphone", "Perdu", "Parking Nord", "28/11/2026"));
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (dbHelper != null) {
+            listeCompleteObjets = dbHelper.getTousLesObjets();
+            appliquerFiltres();
+        }
+    }
+
+    private void ouvrirDetailsObjet(ObjetModel objet) {
+        int objId;
+        try {
+            objId = Integer.parseInt(objet.getId());
+        } catch (NumberFormatException e) {
+            objId = -1;
+        }
+
+        String ownerName = "Déclarant FindIt";
+        String ownerPhone = "";
+        String ownerEmail = "";
+
+        if (objId != -1) {
+            Cursor c = dbHelper.getObjetAvecDeclarant(objId);
+            if (c != null && c.moveToFirst()) {
+                ownerName = c.getString(c.getColumnIndexOrThrow("owner_name"));
+                ownerPhone = c.getString(c.getColumnIndexOrThrow("owner_phone"));
+                ownerEmail = c.getString(c.getColumnIndexOrThrow("owner_email"));
+                c.close();
+            } else if (c != null) {
+                c.close();
+            }
+        }
+
+        Intent intent = new Intent(HomeActivity.this, ItemDetailActivity.class);
+        intent.putExtra(ItemDetailActivity.EXTRA_ITEM_ID, objet.getId());
+        intent.putExtra(ItemDetailActivity.EXTRA_TITLE, objet.getTitre());
+        intent.putExtra(ItemDetailActivity.EXTRA_DESCRIPTION, objet.getDescription());
+        intent.putExtra(ItemDetailActivity.EXTRA_CATEGORY, objet.getCategorie());
+        intent.putExtra(ItemDetailActivity.EXTRA_STATUS, objet.getStatut());
+        intent.putExtra(ItemDetailActivity.EXTRA_LOCATION, objet.getLieu());
+        intent.putExtra(ItemDetailActivity.EXTRA_DATE, objet.getDate());
+        intent.putExtra(ItemDetailActivity.EXTRA_OWNER_NAME, ownerName);
+        intent.putExtra(ItemDetailActivity.EXTRA_OWNER_PHONE, ownerPhone);
+        intent.putExtra(ItemDetailActivity.EXTRA_OWNER_EMAIL, ownerEmail);
+        startActivity(intent);
     }
 
     private void configurerRecherche() {
@@ -142,5 +200,11 @@ public class HomeActivity extends AppCompatActivity {
             tvAucunResultat.setVisibility(View.GONE);
             recyclerViewObjets.setVisibility(View.VISIBLE);
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (dbHelper != null) dbHelper.close();
+        super.onDestroy();
     }
 }

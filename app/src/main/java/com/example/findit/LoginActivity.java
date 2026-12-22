@@ -1,12 +1,13 @@
 /*
  * Projet : FindIt
  * Fichier : LoginActivity.java
- * Description: Authentification de l'utilisateur et cycle de vie de l'activité
+ * Description: Authentification de l'utilisateur avec SQLite et cycle de vie de l'activité
  * Responsable: Zainab El Houbaibi
  */
 package com.example.findit;
 
 import android.content.Intent;
+import android.database.Cursor;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.Patterns;
@@ -25,18 +26,20 @@ public class LoginActivity extends AppCompatActivity {
     private EditText etLoginPassword;
     private Button btnLogin;
     private TextView tvGoToRegister;
+    private DatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
+        dbHelper = new DatabaseHelper(this);
+
         etLoginEmail = findViewById(R.id.etLoginEmail);
         etLoginPassword = findViewById(R.id.etLoginPassword);
         btnLogin = findViewById(R.id.btnLogin);
         tvGoToRegister = findViewById(R.id.tvGoToRegister);
 
-        // Récupération de l'email transmis depuis RegisterActivity après inscription
         String receivedEmail = getIntent().getStringExtra("user_email");
         if (receivedEmail != null && !receivedEmail.isEmpty()) {
             etLoginEmail.setText(receivedEmail);
@@ -56,12 +59,20 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            String derivedName = email.contains("@") ? email.substring(0, email.indexOf("@")) : email;
+            Cursor cursor = dbHelper.verifierConnexion(email, password);
+            if (cursor != null && cursor.moveToFirst()) {
+                int userId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_USER_ID));
+                String fullName = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_USER_NAME));
+                cursor.close();
 
-            Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
-            intent.putExtra("user_id", "USR_001");
-            intent.putExtra("user_name", derivedName);
-            startActivity(intent);
+                Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
+                intent.putExtra("user_id", userId);
+                intent.putExtra("user_name", fullName);
+                startActivity(intent);
+            } else {
+                if (cursor != null) cursor.close();
+                Toast.makeText(this, "Email ou mot de passe incorrect", Toast.LENGTH_SHORT).show();
+            }
         });
 
         tvGoToRegister.setOnClickListener(v -> {
@@ -96,6 +107,7 @@ public class LoginActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (dbHelper != null) dbHelper.close();
         super.onDestroy();
         Log.d(TAG, "LoginActivity -> onDestroy()");
     }
